@@ -1,0 +1,166 @@
+"use client"
+
+import React, { useState } from "react";
+import Link from "next/link"; // Change this import
+import { usePathname } from "next/navigation"; // For active page detection
+import { Menu, X } from "lucide-react";
+
+const Navbar = ({ transparent = false }) => {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const pathname = usePathname(); // Get current path
+  
+  // Determine active page from pathname
+  const getActivePage = () => {
+    if (pathname === "/") return "home";
+    if (pathname === "/athletes") return "athletes";
+    if (pathname === "/events") return "events";
+    return "home";
+  };
+  
+  const activePage = getActivePage();
+
+  return (
+    <>
+      <nav 
+        className={`w-full flex justify-between items-center px-4 sm:px-6 md:px-8 py-4 ${
+          transparent 
+            ? "bg-transparent" 
+            : "bg-black border-b border-white/10"
+        }`}
+      >
+        {/* Logo */}
+        <Link 
+          href="/" // Change to="href="
+          className="text-2xl sm:text-3xl md:text-4xl font-black italic text-[#ccff00]"
+        >
+          SURGE
+        </Link>
+
+        {/* Desktop Navigation Links */}
+        <div className="hidden md:flex space-x-6 lg:space-x-8 font-bold text-sm tracking-widest uppercase">
+          <Link
+            href="/" // Change to="href="
+            className={`${
+              activePage === "home"
+                ? "text-[#ccff00] underline underline-offset-8 decoration-4"
+                : "text-white/50 hover:text-[#ccff00]"
+            } cursor-pointer transition-colors duration-300`}
+          >
+            Home
+          </Link>
+          
+          <Link
+            href="/athletes" // Change to="href="
+            className={`${
+              activePage === "athletes"
+                ? "text-[#ccff00] underline underline-offset-8 decoration-4"
+                : "text-white/50 hover:text-[#ccff00]"
+            } cursor-pointer transition-colors duration-300`}
+          >
+            Athletes
+          </Link>
+          
+          <Link
+            href="/events" // Change to="href="
+            className={`${
+              activePage === "events"
+                ? "text-[#ccff00] underline underline-offset-8 decoration-4"
+                : "text-white/50 hover:text-[#ccff00]"
+            } cursor-pointer transition-colors duration-300`}
+          >
+            Events
+          </Link>
+        </div>
+
+        {/* Mobile Menu Button */}
+        <button 
+          className="md:hidden text-white p-2 hover:bg-white/10 rounded-lg transition-colors"
+          onClick={() => setIsMenuOpen(!isMenuOpen)}
+          aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+        >
+          {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+        </button>
+      </nav>
+
+      {/* Mobile Menu Overlay */}
+      <div className={`md:hidden fixed inset-0 z-50 transition-all duration-300 ease-in-out ${
+        isMenuOpen ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'
+      }`}>
+        {/* Semi-transparent backdrop */}
+        <div 
+          className={`absolute inset-0 bg-black transition-opacity duration-300 ${
+            isMenuOpen ? 'opacity-50' : 'opacity-0'
+          }`}
+          onClick={() => setIsMenuOpen(false)}
+        />
+        
+        {/* Side Menu Panel */}
+        <div className={`absolute right-0 top-0 h-full w-64 bg-black border-l border-white/10 transform transition-transform duration-300 ease-out ${
+          isMenuOpen ? 'translate-x-0' : 'translate-x-full'
+        }`}>
+          {/* Close button */}
+          <div className="flex justify-end p-4">
+            <button 
+              onClick={() => setIsMenuOpen(false)}
+              className="text-white p-2 hover:text-[#ccff00]"
+              aria-label="Close menu"
+            >
+              <X size={24} />
+            </button>
+          </div>
+          
+          {/* Mobile Navigation Links */}
+          <div className="flex flex-col px-6 py-8 space-y-6">
+            <MobileNavLink 
+              href="/" // Change to="href="
+              active={activePage === "home"}
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Home
+            </MobileNavLink>
+            
+            <MobileNavLink 
+              href="/athletes" // Change to="href="
+              active={activePage === "athletes"}
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Athletes
+            </MobileNavLink>
+            
+            <MobileNavLink 
+              href="/events" // Change to="href="
+              active={activePage === "events"}
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Events
+            </MobileNavLink>
+          </div>
+          
+          {/* Decorative Footer */}
+          <div className="absolute bottom-8 left-0 right-0 text-center">
+            <div className="text-[#ccff00] text-xs uppercase tracking-widest opacity-70">
+              Extreme Energy
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+// Update MobileNavLink to use Next.js Link
+const MobileNavLink = ({ href, children, active, onClick }) => (
+  <Link
+    href={href} // Change to="href="
+    onClick={onClick}
+    className={`text-xl font-bold uppercase py-3 px-4 rounded-lg transition-all duration-200 ${
+      active
+        ? "bg-[#ccff00] text-black"
+        : "text-white hover:bg-white/10 hover:text-[#ccff00]"
+    }`}
+  >
+    {children}
+  </Link>
+);
+
+export default Navbar;
